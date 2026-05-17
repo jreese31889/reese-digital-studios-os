@@ -1,0 +1,6 @@
+{
+  "name": "Reese Digital Studios",
+  "description": "Premium AI operating system for service businesses. Features an autonomous AI Executive Team (CEO, Lead Finder, Outreach, Follow-Up) for scaling local service businesses like roofing.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

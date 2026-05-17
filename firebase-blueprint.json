@@ -1,0 +1,166 @@
+{
+  "entities": {
+    "Lead": {
+      "title": "Lead",
+      "description": "A potential client captured from the website.",
+      "type": "object",
+      "properties": {
+        "contactName": { "type": "string" },
+        "companyName": { "type": "string" },
+        "email": { "type": "string", "format": "email" },
+        "phone": { "type": "string" },
+        "website": { "type": "string" },
+        "city": { "type": "string" },
+        "source": { "type": "string" },
+        "serviceInterest": { "type": "string" },
+        "stage": { "type": "string", "enum": ["New", "Contacted", "Follow-Up", "Demo Scheduled", "Qualified", "Proposal Sent", "Payment Pending", "Won", "Lost"] },
+        "notes": { "type": "string" },
+        "followUpDate": { "type": "integer" },
+        "createdAt": { "type": "integer" },
+        "updatedAt": { "type": "integer" },
+        "outreachCount": { "type": "integer" }
+      },
+      "required": ["contactName", "email", "createdAt"]
+    },
+    "Outreach": {
+      "title": "Outreach",
+      "description": "Record of a manual or automated outreach attempt.",
+      "type": "object",
+      "properties": {
+        "leadId": { "type": "string" },
+        "type": { "type": "string", "enum": ["Email", "SMS", "Facebook", "Instagram", "Call"] },
+        "status": { "type": "string", "enum": ["Sent", "Delivered", "Replied", "No Response", "Failed"] },
+        "notes": { "type": "string" },
+        "date": { "type": "integer" }
+      }
+    },
+    "Booking": {
+      "title": "Booking",
+      "description": "A scheduled demo or discovery call.",
+      "type": "object",
+      "properties": {
+        "leadId": { "type": "string" },
+        "contactName": { "type": "string" },
+        "businessName": { "type": "string" },
+        "type": { "type": "string", "enum": ["Demo", "Kickoff", "Consultation"] },
+        "status": { "type": "string", "enum": ["Scheduled", "Completed", "Cancelled", "No show"] },
+        "dateTime": { "type": "integer" },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "integer" }
+      },
+      "required": ["contactName", "type", "dateTime", "createdAt"]
+    },
+    "Client": {
+      "title": "Client",
+      "description": "A paying agency client.",
+      "type": "object",
+      "properties": {
+        "companyName": { "type": "string" },
+        "contactName": { "type": "string" },
+        "email": { "type": "string" },
+        "plan": { "type": "string" },
+        "status": { "type": "string", "enum": ["Active", "Paused", "Past Due", "Cancelled"] },
+        "onboardingStatus": { "type": "string", "enum": ["Pending", "In Progress", "Waiting on Client", "Completed"] },
+        "notes": { "type": "string" },
+        "createdAt": { "type": "integer" }
+      }
+    },
+    "Task": {
+      "title": "Task",
+      "description": "An internal to-do item.",
+      "type": "object",
+      "properties": {
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "linkedId": { "type": "string" },
+        "linkedType": { "type": "string", "enum": ["Lead", "Client", "System"] },
+        "dueDate": { "type": "integer" },
+        "priority": { "type": "string", "enum": ["Low", "Medium", "High", "Critical"] },
+        "status": { "type": "string", "enum": ["Todo", "In Progress", "Waiting", "Completed"] },
+        "createdAt": { "type": "integer" }
+      }
+    },
+    "Activity": {
+      "title": "Activity",
+      "description": "System-wide activity log.",
+      "type": "object",
+      "properties": {
+        "type": { "type": "string" },
+        "title": { "type": "string" },
+        "description": { "type": "string" },
+        "linkedId": { "type": "string" },
+        "timestamp": { "type": "integer" }
+      }
+    },
+    "AIChat": {
+      "title": "AI Chat",
+      "description": "Session history for the internal AI OS agents.",
+      "type": "object",
+      "properties": {
+        "userId": { "type": "string" },
+        "agentType": { "type": "string" },
+        "messages": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "role": { "type": "string" },
+              "content": { "type": "string" },
+              "timestamp": { "type": "integer" }
+            }
+          }
+        },
+        "updatedAt": { "type": "integer" }
+      },
+      "required": ["userId", "messages", "updatedAt"]
+    },
+    "SystemSetting": {
+      "title": "System Setting",
+      "description": "Global configuration for the agency OS.",
+      "type": "object",
+      "properties": {
+        "agencyName": { "type": "string" },
+        "founderName": { "type": "string" },
+        "contactEmail": { "type": "string" },
+        "updatedAt": { "type": "integer" }
+      }
+    }
+  },
+  "firestore": {
+    "/leads/{leadId}": {
+      "schema": "Lead",
+      "description": "Leads captured via public forms."
+    },
+    "/outreach/{outreachId}": {
+      "schema": "Outreach",
+      "description": "Tracking manual and automated outreach."
+    },
+    "/bookings/{bookingId}": {
+      "schema": "Booking",
+      "description": "Client scheduled calls."
+    },
+    "/clients/{clientId}": {
+      "schema": "Client",
+      "description": "Active agency clients."
+    },
+    "/tasks/{taskId}": {
+      "schema": "Task",
+      "description": "Internal business tasks."
+    },
+    "/activities/{activityId}": {
+      "schema": "Activity",
+      "description": "History of business events."
+    },
+    "/ai_chats/{chatId}": {
+      "schema": "AIChat",
+      "description": "Internal AI chat history."
+    },
+    "/system_settings/{settingId}": {
+      "schema": "SystemSetting",
+      "description": "Admin configuration."
+    },
+    "/test/{docId}": {
+      "description": "System connectivity testing."
+    }
+  }
+}

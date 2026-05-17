@@ -1,0 +1,148 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ------------------------------------------------------------
+    // GLOBAL HELPERS
+    // ------------------------------------------------------------
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isAdmin() {
+      // Bootstrapped admin accounts for Reese Digital Studios
+      return isSignedIn() && 
+             (request.auth.token.email == 'jreese31889@gmail.com' ||
+              request.auth.token.email == 'reesedigitalstudios@gmail.com' ||
+              request.auth.token.email == 'juwan@reesedigital.com' ||
+              request.auth.token.email.endsWith('@reesedigital.com') ||
+              request.auth.token.email.endsWith('@reesedigitalstudios.com'));
+    }
+
+    function isOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isValidId(id) {
+      return id is string && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function isVerified() {
+      return request.auth.token.email_verified == true;
+    }
+
+    // Default Deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ------------------------------------------------------------
+    // LEADS
+    // ------------------------------------------------------------
+    function isValidLead(data) {
+      // Relaxing for creation during development
+      return (data.fullName is string || data.contactName is string) &&
+             data.email is string && data.email.size() <= 120 &&
+             data.createdAt is int;
+    }
+
+    match /leads/{leadId} {
+      allow create: if isValidLead(incoming()) && (incoming().keys().size() <= 32);
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ------------------------------------------------------------
+    // ACTIVITIES
+    // ------------------------------------------------------------
+    function isValidActivity(data) {
+      return data.type is string && data.title is string && data.timestamp is int;
+    }
+
+    match /activities/{activityId} {
+      allow create: if isValidActivity(incoming());
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ------------------------------------------------------------
+    // BOOKINGS
+    // ------------------------------------------------------------
+    function isValidBooking(data) {
+      return data.contactName is string && data.contactName.size() <= 100 &&
+             data.type is string && 
+             data.dateTime is int &&
+             data.createdAt is int;
+    }
+
+    match /bookings/{bookingId} {
+      allow create: if (isValidBooking(incoming()) && (incoming().keys().size() <= 20)) || isAdmin();
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ------------------------------------------------------------
+    // PROJECTS
+    // ------------------------------------------------------------
+    match /projects/{projectId} {
+      allow read, write: if isAdmin();
+    }
+
+    // ------------------------------------------------------------
+    // TASKS
+    // ------------------------------------------------------------
+    match /tasks/{taskId} {
+      allow create: if true; // Allow system creation
+      allow read, update, delete: if isAdmin();
+    }
+
+    // ------------------------------------------------------------
+    // CLIENTS
+    // ------------------------------------------------------------
+    match /clients/{clientId} {
+      allow read, write: if isAdmin();
+    }
+
+    // ------------------------------------------------------------
+    // OUTREACH
+    // ------------------------------------------------------------
+    match /outreach/{outreachId} {
+      allow read, write: if isAdmin();
+    }
+
+    // ------------------------------------------------------------
+    // AI CHATS
+    // ------------------------------------------------------------
+    function isValidAIChat(data) {
+      return data.userId == request.auth.uid &&
+             data.messages is list &&
+             data.updatedAt is int;
+    }
+
+    match /ai_chats/{chatId} {
+      allow read: if isSignedIn() && existing().userId == request.auth.uid;
+      allow create: if isSignedIn() && isValidAIChat(incoming());
+      allow update: if isSignedIn() && existing().userId == request.auth.uid && isValidAIChat(incoming());
+      allow delete: if isSignedIn() && existing().userId == request.auth.uid;
+    }
+
+    // ------------------------------------------------------------
+    // SYSTEM SETTINGS
+    // ------------------------------------------------------------
+    match /system_settings/{settingId} {
+      allow read: if true; // Publicly readable for agency info
+      allow write: if isAdmin();
+    }
+
+    // ------------------------------------------------------------
+    // CONNECTIVITY TEST
+    // ------------------------------------------------------------
+    match /test/connection {
+      allow read: if true;
+    }
+  }
+}
